@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { Avis } from '../../components/Avis'
+import { AvisDades } from '../../components/AvisDades'
 import { CONSULTES, textEstat } from '../../lib/estadistiques/consultes'
 import { estadistica, salo } from '../../lib/estadistiques/cau'
 
@@ -79,6 +80,8 @@ export default async function Estadistiques() {
           filtrar per temporades, club, campionats o jugador, veure-ho en gràfic i baixar-ho en CSV.
         </p>
       </div>
+
+      <AvisDades />
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">Saló de la fama</h2>

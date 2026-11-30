@@ -4,6 +4,7 @@ import { efecte, probabilitat, torneig, type Contendent } from '../../lib/compar
 import { categoria } from '../../lib/informe/model'
 import { clientServidor } from '../../lib/supabase/servidor'
 import { COLORS, MAXIM } from '../../lib/comparativa/colors'
+import { AvisDades } from '../../components/AvisDades'
 import { Selector } from './Selector'
 
 export const metadata = { title: 'Comparar jugadors' }
@@ -174,6 +175,8 @@ export default async function Comparar({ searchParams }: { searchParams: Promise
           Valen també per a jugadors que no s’han enfrontat mai.
         </p>
       </div>
+
+      <AvisDades />
 
       <Selector registre={registre} triats={triats} />
 

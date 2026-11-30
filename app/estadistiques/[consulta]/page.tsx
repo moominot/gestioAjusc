@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Avis } from '../../../components/Avis'
+import { AvisDades } from '../../../components/AvisDades'
 import { Barres, Linies, Nuvol } from '../../../components/Grafics'
 import { consulta as troba, llegeixFiltres, perBaseDeDades, textEstat, type Bloc, type Fila } from '../../../lib/estadistiques/consultes'
 import { estadistica, opcionsFiltres } from '../../../lib/estadistiques/cau'
@@ -148,6 +149,8 @@ export default async function Consulta({
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{c.titol}</h1>
         <p className="mt-1 max-w-2xl text-sm text-stone-600">{c.descripcio}</p>
       </div>
+
+      <AvisDades />
 
       <Filtres
         key={JSON.stringify(filtres)}
