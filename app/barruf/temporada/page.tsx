@@ -3,12 +3,12 @@ import Link from 'next/link'
 import { Avis } from '../../../components/Avis'
 import { destacats, type JugadorDestacat } from '../../../lib/informe/destacats'
 import type { InformeCru } from '../../../lib/informe/model'
+import { jugadoresFemenines, nomCategoria } from '../../../lib/jugadors/genere'
 import { clientServidor } from '../../../lib/supabase/servidor'
 
 export const metadata = { title: 'Resum de la temporada' }
 export const revalidate = 300
 
-const CATEGORIA = ['Gran Gran Mestre', 'Gran Mestre', 'Mestre', 'Expert', 'Avançat']
 
 function Bloc({ titol, jugadors, nota }: { titol: string; jugadors: JugadorDestacat[]; nota?: string }) {
   return (
@@ -49,6 +49,7 @@ export default async function ResumTemporada({
   if (error) return <Avis titol="No s'ha pogut carregar el resum">{error.message}</Avis>
   if (!data) return <Avis titol="No hi ha dades d'aquesta temporada">Trieu-ne una altra.</Avis>
 
+  const femenines = await jugadoresFemenines()
   const cru = data as InformeCru & { temporades: string[] }
   const d = destacats(cru)
 
@@ -110,7 +111,7 @@ export default async function ResumTemporada({
         />
         <Bloc
           titol="Pugen de categoria"
-          jugadors={d.pujadesCategoria.map((j) => ({ ...j, valor: `a ${CATEGORIA[j.ara - 1]}` }))}
+          jugadors={d.pujadesCategoria.map((j) => ({ ...j, valor: `a ${nomCategoria(j.ara, femenines.has(j.numero))}` }))}
         />
         <Bloc titol="Qui més ha pujat" jugadors={d.mesPujada} />
         <Bloc titol="Qui més ha baixat" jugadors={d.mesBaixada} />

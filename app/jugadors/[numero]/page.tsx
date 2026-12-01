@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
 import { categoria } from '../../../lib/informe/model'
+import { categoriaFemenina, jugadoresFemenines, nomCategoria } from '../../../lib/jugadors/genere'
 import { clientServidor, gestorConnectat } from '../../../lib/supabase/servidor'
 import { PartidesJugador } from './PartidesJugador'
 import {
@@ -78,12 +79,13 @@ export default async function Jugador({ params }: { params: Promise<{ numero: st
   ])
   const jugades = jugadesCrues as Jugades | null
   const marques = marquesCrues as Marques | null
+  const femeni = (await jugadoresFemenines()).has(identificador)
   const categoriaMaxima = marques?.maxim ? categoria(Number(marques.maxim.barruf)) : null
   const ambJugades = !!jugades && (jugades.millors.length > 0 || jugades.lletra.length > 0 || jugades.scrabbles.partides > 0)
 
   const dades = [
     { etiqueta: 'BARRUF', valor: nombre(fitxa.barruf) },
-    { etiqueta: 'Categoria', valor: fitxa.categoria ?? '—' },
+    { etiqueta: 'Categoria', valor: (femeni ? categoriaFemenina(fitxa.categoria) : fitxa.categoria) ?? '—' },
     { etiqueta: 'Posició', valor: fitxa.posicio ?? '—' },
     { etiqueta: 'Estat', valor: fitxa.estat ? ETIQUETA_ESTAT[fitxa.estat] : '—' },
     { etiqueta: 'Partides', valor: fitxa.partides_totals ?? 0 },
@@ -155,7 +157,7 @@ export default async function Jugador({ params }: { params: Promise<{ numero: st
             <div className="flex items-baseline gap-2">
               <dt className="text-xs uppercase tracking-wide text-stone-500">Millor categoria</dt>
               <dd>
-                <strong>{NOM_CATEGORIA[categoriaMaxima - 1]}</strong>
+                <strong>{nomCategoria(categoriaMaxima, femeni)}</strong>
                 <span className="ml-1.5 text-xs text-stone-500">
                   màxim {marques.maxim.barruf} al{' '}
                   <a href={`/barruf/pdf?edicio=${marques.maxim.edicio}`} className="hover:underline">
@@ -365,4 +367,3 @@ interface Marques {
   maxim: { barruf: number; edicio: number; temporada: string } | null
 }
 
-const NOM_CATEGORIA = ['Gran Gran Mestre', 'Gran Mestre', 'Mestre', 'Expert', 'Avançat']

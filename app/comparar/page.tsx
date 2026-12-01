@@ -5,6 +5,7 @@ import { categoria } from '../../lib/informe/model'
 import { clientServidor } from '../../lib/supabase/servidor'
 import { COLORS, MAXIM } from '../../lib/comparativa/colors'
 import { AvisDades } from '../../components/AvisDades'
+import { jugadoresFemenines, nomCategoria } from '../../lib/jugadors/genere'
 import { Selector } from './Selector'
 
 export const metadata = { title: 'Comparar jugadors' }
@@ -68,7 +69,6 @@ interface Comparativa {
   parelles: Parella[]
 }
 
-const CATEGORIA = ['Gran Gran Mestre', 'Gran Mestre', 'Mestre', 'Expert', 'Avançat']
 const ESTAT: Record<string, string> = { act: 'Actiu', exp: 'Expectativa', inact: 'Inactiu', nov: 'Novell' }
 const pct = (v: number, de: number) => (de ? `${Math.round((v / de) * 100)} %` : '—')
 const dec = (n: number, d = 1) => n.toLocaleString('ca-ES', { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -122,9 +122,10 @@ export default async function Comparar({ searchParams }: { searchParams: Promise
   const triats = [...new Set((j ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, MAXIM)
 
   const supabase = await clientServidor()
-  const [{ data: llista }, { data }] = await Promise.all([
+  const [{ data: llista }, { data }, femenines] = await Promise.all([
     supabase.from('barruf_classificacio').select('jugador_numero, nom_complet, club').order('nom_complet'),
     triats.length >= 2 ? supabase.rpc('comparativa_jugadors', { p_numeros: triats }) : Promise.resolve({ data: null }),
+    jugadoresFemenines(),
   ])
   const registre = (llista ?? []).map((r) => ({
     numero: r.jugador_numero as number,
@@ -153,7 +154,7 @@ export default async function Comparar({ searchParams }: { searchParams: Promise
   const files: [string, (x: Jugador) => React.ReactNode][] = [
     ['BARRUF', (x) => (x.barruf === null ? '—' : <strong>{Math.round(Number(x.barruf))}</strong>)],
     ['Posició', (x) => x.posicio ?? '—'],
-    ['Categoria', (x) => (x.barruf ? (CATEGORIA[(categoria(Number(x.barruf)) ?? 6) - 1] ?? '—') : '—')],
+    ['Categoria', (x) => (x.barruf ? (nomCategoria(categoria(Number(x.barruf)) ?? 6, femenines.has(x.numero)) ?? '—') : '—')],
     ['Estat', (x) => (x.estat ? ESTAT[x.estat] : '—')],
     ['Club', (x) => x.club ?? '—'],
     ['Partides', (x) => x.partides_totals ?? 0],

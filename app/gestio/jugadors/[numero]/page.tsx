@@ -16,6 +16,7 @@ interface FitxaGestio {
   telefon: string | null
   data_naixement: string | null
   notes: string | null
+  genere: 'f' | 'm' | null
   club: string | null
   fusionat_a: number | null
   creat_el: string
@@ -64,6 +65,7 @@ export default async function FitxaJugadorGestio({
         data_naixement: valor('data_naixement'),
         club: valor('club'),
         notes: valor('notes'),
+        genere: valor('genere'),
       },
     })
     if (error) torna(numero, 'error', error.message)
@@ -136,6 +138,15 @@ export default async function FitxaJugadorGestio({
           <label className="block text-sm">
             <span className="font-medium">Data de naixement</span>
             <input name="data_naixement" type="date" defaultValue={j.data_naixement ?? ''} className={camp} />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium">Gènere</span>
+            <span className="ml-2 text-xs text-stone-500">només per escriure la categoria en femení</span>
+            <select name="genere" defaultValue={j.genere ?? ''} className={camp}>
+              <option value="">No indicat</option>
+              <option value="f">Dona</option>
+              <option value="m">Home</option>
+            </select>
           </label>
           <label className="block text-sm">
             <span className="font-medium">Club</span>
